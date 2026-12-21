@@ -1,0 +1,17 @@
+from fastapi import FastAPI
+from .core.config import settings
+from .api.health import router as health_router
+
+app=FastAPI(
+    title=settings.app_name,
+    debug=settings.debug
+)
+
+app.include_router(
+    health_router,
+    prefix="/api"
+)
+
+@app.get('/')
+def root():
+    return {'message':'Welcome to Twiggy Genie'}
