@@ -10,6 +10,10 @@ class Restaurant(Base):
         String(10),primary_key=True
     )
 
+    cuisine: Mapped[str] = mapped_column(
+    String(100),nullable=False,index=True
+    )
+
     name: Mapped[str]=mapped_column(
         String(255),nullable= False, index= True
     )
