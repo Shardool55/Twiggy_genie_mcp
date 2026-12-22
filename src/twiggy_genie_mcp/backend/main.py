@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from .core.config import settings
 from .api.health import router as health_router
+from .api.restaurants import router as restarant_router
+
 
 app=FastAPI(
     title=settings.app_name,
@@ -10,6 +12,10 @@ app=FastAPI(
 app.include_router(
     health_router,
     prefix="/api"
+)
+
+app.include_router(
+    restarant_router,prefix="/api"
 )
 
 @app.get('/')
