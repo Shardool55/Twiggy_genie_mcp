@@ -1,3 +1,13 @@
+
+
+
+Functionality drawbacks
+
+    Currently only lets user add dishes from one restaurant only
+
+
+
+
 AI Usage declaration
 
 scripts used to import the downloaded files to the database
