@@ -57,6 +57,18 @@ def build_cart_response(cart:Cart):
         total=total
     )
 
+@router.get("", response_model=CartResponse)
+def view_cart(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    cart = get_active_cart(db, user.id)
+
+    if not cart:
+        raise HTTPException(404, "Your cart is empty")
+
+    return build_cart_response(cart)
+
 @router.post("/items",response_model=CartResponse)
 def add_item(
     data:AddCartItem,
@@ -174,7 +186,7 @@ def remove_item(
     db:Session=Depends(get_db),
     user: User=Depends(get_current_user),
 ):
-    cart=get_current_user(db,user.id)
+    cart=get_active_cart(db,user.id)
 
     if not cart:
         raise HTTPException(404,"Your cart is empty")
