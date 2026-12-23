@@ -90,6 +90,8 @@ class CartItem(Base):
         back_populates="items",
     )
 
+    dish: Mapped["Dish"] = relationship()
+
     __table_args__ = (
     UniqueConstraint("cart_id", "dish_id", name="uq_cart_dish"),
     CheckConstraint("quantity > 0", name="ck_cart_item_quantity_positive"),
