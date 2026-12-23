@@ -51,7 +51,7 @@ def build_cart_response(cart:Cart):
         )
 
     return CartResponse(
-        id=cart.id
+        id=cart.id,
         restaurant_id=cart.restaurant_id,
         items=items,
         total=total
@@ -149,7 +149,7 @@ def update_item(
     data:UpdateCartItem,
     db:Session=Depends(get_db),
     user: User=Depends(get_current_user),
-)
+):
     cart=get_active_cart(db,user.id)
 
     if not cart:
