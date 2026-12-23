@@ -128,20 +128,19 @@ def add_item(
         if existing_item.quantity>20:
             raise HTTPException(400,"Maximum quantity per dish is 20")
 
-        else:
-            cart.items.append(
-                CartItem(
-                    dish_id=dish.id,
-                    quantity=data.quantity,
-                    unit_price=float(dish.price)
-                )
+    else:
+        cart.items.append(
+            CartItem(
+                dish_id=dish.id,
+                quantity=data.quantity,
+                unit_price=float(dish.price)
             )
+        )
 
-        db.commit()
+    db.commit()
 
-        cart=get_active_cart(db,user.id)
-        return build_cart_response(cart)
-
+    cart = get_active_cart(db, user.id)
+    return build_cart_response(cart)
 
 @router.patch("/items/{item_id}",response_model=CartResponse)
 def update_item(
