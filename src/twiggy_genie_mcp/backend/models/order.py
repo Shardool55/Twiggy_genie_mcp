@@ -90,11 +90,10 @@ class OrderItem(Base):
         default=lambda : str(uuid4())
     )
 
-    order_id: Mapped[str]=mapped_column(
+    order_id: Mapped[str]= mapped_column(
         ForeignKey("orders.id",
-                   ondelete="CASCADE"
-                   )
-        nullable=False
+                   ondelete="CASCADE"),
+                   nullable=False
     )
 
     dish_id: Mapped[str]=mapped_column(
@@ -127,4 +126,3 @@ class OrderItem(Base):
         CheckConstraint("unit_price>=0",name="ck_order_item_price_positive"),
     )
 
-    
