@@ -30,4 +30,7 @@ class OrderResponse(BaseModel):
     delivery_address:str
     created_At:datetime
 
+class PlaceOrderRequest(BaseModel):
+    confirmation_id:str
+
     model_config=ConfigDict(from_attributes=True)
