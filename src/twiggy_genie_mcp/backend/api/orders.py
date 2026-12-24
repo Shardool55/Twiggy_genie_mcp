@@ -104,3 +104,110 @@ def preview_order(
         total=total,
     )
 
+@router.post("/place",response_model=OrderResponse)
+def place_order(
+    payload: PlaceOrderRequest,
+    db:Session=Depends(get_db),
+    user:User=Depends(get_current_user),
+):
+    #locking confirmation row so no simultaneous reuse
+    confirmation=(
+        db.query(OrderConfirmation)
+        .filter(
+            OrderConfirmation.id==payload.confirmation_id,
+            OrderConfirmation.user_id==user.id,
+        )
+        .with_for_update()
+        .first()
+    )
+
+    if not confirmation:
+        raise HTTPException(404,"Invalid confirmation ID")
+
+    if confirmation.used_at is not None:
+        raise HTTPException(400,"This confirmation ID has already been used")
+
+    expires_at=confirmation.expires_at
+
+    #time handle
+    if expires_at.tzinfo is None:
+        expires_at=expires_at.replace(tzinfo=timezone.utc)
+
+    if expires_at<=datetime.now(timezone.utc):
+        raise HTTPException(400,"Confirmation has expired. Preview your order again")
+
+    snapshot=confirmation.cart_snapshot
+
+    restaurant=db.query(Restaurant).filter(
+        Restaurant.id==snapshot["restaurant_id"]
+    ).first()
+
+    if not restaurant or not restaurant.is_open:
+        raise HTTPException(400,"This restaurant is currently closed")
+
+    subtotal=Decimal(snapshot["subtotal"])
+    delivery_fee=Decimal(snapshot["delivery_fee"])
+    total=Decimal(snapshot["total"])
+
+    order=Order(
+        user_id=user.id,
+        restaurant_id=snapshot["restaurant_id"],
+        status="PLACED",
+        subtotal=subtotal,
+        delivery_fee=delivery_fee,
+        total=total,
+        delivery_address=user.address,
+    )
+
+    db.add(order)
+    db.flush()
+
+    response_items=[]
+
+    for item in snapshot["items"]:
+        quantity=item["quantity"]
+        unit_price=Decimal(item["unit_price"])
+        item_subtotal=Decimal(item["subtotal"])
+
+        order_item=OrderItem(
+            order_id=order.id,
+            dish_id=item["dish_id"],
+            dish_name=item["dish_name"],
+            quantity=quantity,
+            unit_price=unit_price,
+        )
+        db.add(order_item)
+
+        response_items.append(
+            OrderItemResponse(
+                dish_id=item["dish_id"],
+                dish_name=item["dish_name"],
+                quantity=quantity,
+                unit_price=unit_price,
+                subtotal=item_subtotal,
+            )
+        )
+
+        confirmation.used_at=datetime.now(timezone.utc)
+
+        if confirmation.cart_id:
+            db.query(CartItem).filter(
+                CartItem.cart_id==confirmation.cart_id
+            ).delete(synchronize_session=False)
+
+        db.commit()
+        db.refresh(order)
+
+        return OrderResponse(
+            id=order.id,
+            restaurant_id=order.restaurant_id,
+            status=order.status,
+            items=response_items,
+            subtotal=order.subtotal,
+            delivery_fee=order.delivery_fee,
+            total=order.total,
+            delivery_address=order.delivery_address,
+            created_At=order.created_at,
+        )
+
+    
