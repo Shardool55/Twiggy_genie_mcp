@@ -6,7 +6,7 @@ from pydantic import BaseModel,ConfigDict
 class OrderItemResponse(BaseModel):
     dish_id:str
     dish_name:str
-    quantity:str
+    quantity:int
     unit_price:Decimal
     subtotal:Decimal
 

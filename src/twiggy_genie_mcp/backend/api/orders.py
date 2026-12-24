@@ -62,12 +62,13 @@ def preview_order(
 
     snapshot={
         "restaurant_id":cart.restaurant_id,
-        "items":[
+        "items":
+        [
             {
                 "dish_id": item["dish_id"],
                 "dish_name":item["dish_name"],
                 "quantity":item["quantity"],
-                "unit_price":str(item["unit_price"])
+                "unit_price":str(item["unit_price"]),
                 "subtotal":str(item["subtotal"])
             }
             for item in items
@@ -83,7 +84,7 @@ def preview_order(
         user_id=user.id,
         cart_id=cart.id,
         cart_snapshot=snapshot,
-        epxires_at=expires_at,
+        expires_at=expires_at,
     )
 
     db.add(confirmation)
