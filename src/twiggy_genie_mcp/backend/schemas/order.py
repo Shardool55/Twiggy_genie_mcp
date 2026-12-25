@@ -18,6 +18,7 @@ class OrderPreviewResponse(BaseModel):
     subtotal:Decimal
     delivery_fee:Decimal
     total:Decimal
+    eta_minutes:int
 
 class OrderResponse(BaseModel):
     id:str

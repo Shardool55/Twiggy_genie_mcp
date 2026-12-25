@@ -18,3 +18,5 @@ introduction of fastapi apirouter
 debugging when failed to add cuisine column to restaurant data model
 
 jwt implementation and api endpoint creation
+
+delivery ETA feature (distance calculation, user coordinates migration, ETA in search, menu and order preview) - code written and tested by Claude Code

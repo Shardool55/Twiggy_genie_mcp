@@ -12,6 +12,7 @@ from ..models.cart import Cart,CartItem
 from ..models.order import Order,OrderItem
 from ..models.order_confirmation import OrderConfirmation
 from ..services.order_simulator import advance_order_status
+from ..services.eta import eta_minutes
 from ..core.security import get_current_user
 from ..schemas.order import(
     OrderPreviewResponse,
@@ -59,6 +60,10 @@ def preview_order(
 
     total=subtotal+DELIVERY_FEE
 
+    restaurant=db.get(Restaurant,cart.restaurant_id)
+    slowest_prep=max(item.dish.prep_minutes for item in cart.items)
+    eta=eta_minutes(slowest_prep,restaurant,user)
+
     expires_at=datetime.now(timezone.utc)+timedelta(
         minutes=CONFIRMATION_EXPIRY_MINUTES
     )
@@ -81,6 +86,7 @@ def preview_order(
         "subtotal":str(subtotal),
         "delivery_fee":str(DELIVERY_FEE),
         "total":str(total),
+        "eta_minutes":eta,
     }
 
 
@@ -103,6 +109,7 @@ def preview_order(
         subtotal=subtotal,
         delivery_fee=DELIVERY_FEE,
         total=total,
+        eta_minutes=eta,
     )
 
 @router.post("/place",response_model=OrderResponse)

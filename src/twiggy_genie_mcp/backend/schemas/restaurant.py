@@ -11,6 +11,7 @@ class DishResponse(BaseModel):
     allergens: list[str]
     price: Decimal
     prep_minutes: int
+    eta_minutes: int
     rating: float
 
     model_config=ConfigDict(from_attributes=True)
@@ -29,6 +30,9 @@ class RestaurantResponse(BaseModel):
     price_band: int
 
     model_config=ConfigDict(from_attributes=True)
+
+class RestaurantSearchResponse(RestaurantResponse):
+    eta_minutes: int
 
 class RestaurantMenuResponse(RestaurantResponse):
     dishes: list[DishResponse]

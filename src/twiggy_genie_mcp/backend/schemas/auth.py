@@ -1,7 +1,9 @@
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,field_validator
+
+from ..services.eta import normalize_city
 
 class UserRegister(BaseModel):
     name:str=Field(min_length=2,max_length=100)
@@ -12,6 +14,11 @@ class UserRegister(BaseModel):
     diet: Literal["veg","nonveg","jain"]="nonveg"
     allergens:list[str]=[]
     budget: Decimal=Field(default=Decimal("2000"),gt=0)
+
+    @field_validator("city")
+    @classmethod
+    def check_city(cls,value:str)->str:
+        return normalize_city(value)
 
 
 class UserResponse(BaseModel):

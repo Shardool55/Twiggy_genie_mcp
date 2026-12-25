@@ -2,7 +2,7 @@ from uuid import uuid4
 from decimal import Decimal
 
 from sqlalchemy import(
-    String,Numeric,JSON,DateTime,func
+    String,Numeric,JSON,DateTime,Float,func
 )
 
 from sqlalchemy.orm import Mapped,mapped_column
@@ -44,6 +44,9 @@ class User(Base):
         String(500),
         nullable=False
     )
+
+    lat: Mapped[float]=mapped_column(Float,nullable=False)
+    lng: Mapped[float]=mapped_column(Float,nullable=False)
 
     diet: Mapped[str]=mapped_column(
         String(20),

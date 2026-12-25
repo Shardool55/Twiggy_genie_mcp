@@ -11,6 +11,8 @@ from ..core.security import(
     hash_password,verify_password,create_access_token,get_current_user
 )
 
+from ..services.eta import CITY_CENTRES
+
 router=APIRouter(prefix="/auth",tags=["Authentication"])
 
 @router.post(
@@ -32,12 +34,16 @@ def register(
             detail="Email already registered"
         )
 
+    lat,lng=CITY_CENTRES[user_data.city]
+
     user=User(
         name=user_data.name,
         email=user_data.email.lower(),
         password_hash=hash_password(user_data.password),
         city=user_data.city,
         address=user_data.address,
+        lat=lat,
+        lng=lng,
         diet=user_data.diet,
         allergens=user_data.allergens,
         budget=user_data.budget,
