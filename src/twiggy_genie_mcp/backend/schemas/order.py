@@ -19,6 +19,16 @@ class OrderPreviewResponse(BaseModel):
     delivery_fee:Decimal
     total:Decimal
     eta_minutes:int
+    requires_high_value_ack:bool
+    budget:Decimal
+    over_budget:bool
+    over_by:Decimal
+
+class OrderEventResponse(BaseModel):
+    status:str
+    at:datetime
+
+    model_config=ConfigDict(from_attributes=True)
 
 class OrderResponse(BaseModel):
     id:str
@@ -29,9 +39,12 @@ class OrderResponse(BaseModel):
     delivery_fee:Decimal
     total:Decimal
     delivery_address:str
-    created_At:datetime
+    created_at:datetime
+    minutes_remaining:int
+    history:list[OrderEventResponse]
 
 class PlaceOrderRequest(BaseModel):
     confirmation_id:str
+    acknowledge_high_value:bool=False
 
     model_config=ConfigDict(from_attributes=True)

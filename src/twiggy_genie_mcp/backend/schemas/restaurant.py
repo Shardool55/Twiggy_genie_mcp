@@ -12,6 +12,8 @@ class DishResponse(BaseModel):
     price: Decimal
     prep_minutes: int
     eta_minutes: int
+    safe_for_you: bool
+    blocked_reason: str | None
     rating: float
 
     model_config=ConfigDict(from_attributes=True)
@@ -22,6 +24,7 @@ class RestaurantResponse(BaseModel):
     city: str
     cuisine: str
     description: str | None
+    description_flagged: bool
     lat: float
     lng: float
     rating: float

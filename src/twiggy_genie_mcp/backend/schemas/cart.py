@@ -4,6 +4,8 @@ from pydantic import BaseModel,Field,ConfigDict
 class AddCartItem(BaseModel):
     dish_id:str
     quantity:int = Field(default=1,ge=1,le=20)
+    replace_cart:bool=False
+    exclude_allergens:list[str]=[]
 
 class UpdateCartItem(BaseModel):
     quantity: int =Field(ge=1,le=20)

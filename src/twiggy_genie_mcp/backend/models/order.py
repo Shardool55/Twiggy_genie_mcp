@@ -3,7 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     String,Integer,Numeric,ForeignKey,
-    DateTime,CheckConstraint,func
+    DateTime,CheckConstraint,UniqueConstraint,func
 )
 
 from sqlalchemy.orm import Mapped,mapped_column,relationship
@@ -52,6 +52,10 @@ class Order(Base):
         nullable=False
     )
 
+    #fixed when the order is placed, the simulator works from these
+    prep_minutes: Mapped[int]=mapped_column(Integer,nullable=False)
+    eta_minutes: Mapped[int]=mapped_column(Integer,nullable=False)
+
     delivery_address: Mapped[str]= mapped_column(
         String(500),
         nullable=False
@@ -72,6 +76,11 @@ class Order(Base):
         "OrderItem",
         back_populates="order",
         cascade="all,delete-orphan"
+    )
+
+    events: Mapped[list["OrderEvent"]]=relationship(
+        cascade="all,delete-orphan",
+        order_by="OrderEvent.id",
     )
 
     __table_args__=(
@@ -126,3 +135,24 @@ class OrderItem(Base):
         CheckConstraint("unit_price>=0",name="ck_order_item_price_positive"),
     )
 
+
+class OrderEvent(Base):
+    __tablename__="order_events"
+
+    id: Mapped[int]=mapped_column(Integer,primary_key=True)
+
+    order_id: Mapped[str]=mapped_column(
+        ForeignKey("orders.id",ondelete="CASCADE"),
+        nullable=False
+    )
+
+    status: Mapped[str]=mapped_column(String(30),nullable=False)
+
+    at: Mapped[datetime]=mapped_column(
+        DateTime(timezone=True),
+        nullable=False
+    )
+
+    __table_args__=(
+        UniqueConstraint("order_id","status",name="uq_order_event_status"),
+    )

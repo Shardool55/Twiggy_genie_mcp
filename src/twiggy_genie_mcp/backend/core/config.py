@@ -9,9 +9,13 @@ class Settings(BaseSettings):
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+    eval_token_expire_minutes: int = 60*24*7
 
     avg_speed_kmph: float = Field(default=20,gt=0)
     handoff_minutes: float = Field(default=5,ge=0)
+
+    #1 = real time, 60 = an hour of delivery passes in a minute
+    sim_time_scale: float = Field(default=1,gt=0)
 
     model_config=SettingsConfigDict(
         env_file=".env",
