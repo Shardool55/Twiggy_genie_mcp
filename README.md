@@ -48,3 +48,9 @@ docker run -d --rm --name twiggy_test_db -e POSTGRES_PASSWORD=postgres -p 127.0.
 uv run pytest -q
 docker stop twiggy_test_db
 ```
+
+
+Drawbacks
+
+changing decimal to float
+changing base functions because mcp cant use Fastapi's Depends
