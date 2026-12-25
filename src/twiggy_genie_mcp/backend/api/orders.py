@@ -222,7 +222,7 @@ def track_order(
     ).first()
 
     if not order:
-        raise HTTPException((404,"Order not found"))
+        raise HTTPException(404,"Order not found")
 
     items=[
         {
@@ -247,4 +247,46 @@ def track_order(
         created_At=order.created_at,
     )
 
+@router.post("/{order_id}/cancel",response_model=OrderResponse)
+def cancel_order(
+    order_id:str,
+    db:Session=Depends(get_db),
+    user:User=Depends(get_current_user),
+):
+    order=db.query(Order).filter(
+        Order.id==order_id,
+        Order.user_id==user.id,
+    ).first()
 
+    if not order:
+        raise HTTPException(404,"Order not found")
+
+    if order.status not in ["PLACED","ACCEPTED"]:
+        raise HTTPException(400,"Order cannot be cancelled at this stage")
+
+    order.status="CANCELLED"
+    db.commit()
+    db.refresh(order)
+
+    items=[
+        {
+            "dish_id": item.dish_id,
+            "dish_name":item.dish_name,
+            "quantity":item.quantity,
+            "unit_price":item.unit_price,
+            "subtotal":item.unit_price*item.quantity,
+        }
+        for item in order.items
+    ]
+
+    return OrderResponse(
+        id=order.id,
+        restaurant_id=order.restaurant_id,
+        status=order.status,
+        items=items,
+        subtotal=order.subtotal,
+        delivery_fee=order.delivery_fee,
+        total=order.total,
+        delivery_address=order.delivery_address,
+        created_At=order.created_at,
+    )
