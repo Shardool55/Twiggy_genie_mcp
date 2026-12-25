@@ -36,6 +36,7 @@ class RestaurantResponse(BaseModel):
 
 class RestaurantSearchResponse(RestaurantResponse):
     eta_minutes: int
+    matching_dishes:list[DishResponse]
 
 class RestaurantMenuResponse(RestaurantResponse):
     dishes: list[DishResponse]

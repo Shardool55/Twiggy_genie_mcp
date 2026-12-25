@@ -173,13 +173,21 @@ def place_order(
     return order
 
 
-def load_order(db:Session,user:User,order_id:str)->Order:
+def load_order(db:Session,user:User,order_id:str | None)->Order:
     """Finds the user's own order and brings its status up to date."""
     lock_user(db,user)
 
-    order=db.scalar(
-        select(Order).where(Order.id==order_id,Order.user_id==user.id)
+    stmt=(
+        select(Order)
+        .where(Order.user_id==user.id)
+        .order_by(Order.created_at.desc())
+        .limit(1)
     )
+
+    if order_id is not None:
+        stmt=stmt.where(Order.id==order_id)
+
+    order=db.scalar(stmt)
 
     if not order:
         raise not_found("Order")
@@ -188,7 +196,7 @@ def load_order(db:Session,user:User,order_id:str)->Order:
     return order
 
 
-def get_order(db:Session,user:User,order_id:str)->Order:
+def get_order(db:Session,user:User,order_id:str | None=None)->Order:
     order=load_order(db,user,order_id)
     db.commit()
     return order

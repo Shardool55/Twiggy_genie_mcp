@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select,or_
 from sqlalchemy.orm import Session,selectinload
 
 from ..models.dish import Dish
@@ -9,6 +9,7 @@ from .eta import eta_minutes,normalize_city
 from .guardrails import blocked_reason
 from .untrusted_text import clean_description
 
+MAX_MATCHING_DISHES=5
 
 def to_dict(row)->dict:
     return {column.name:getattr(row,column.name) for column in row.__table__.columns}
@@ -22,6 +23,13 @@ def restaurant_dict(restaurant:Restaurant)->dict:
         "description_flagged":flagged,
     }
 
+def dish_dict(dish:Dish,eta:int,reason:str | None)->dict:
+    return {
+        **to_dict(dish),
+        "eta_minutes":eta,
+        "safe_for_you":reason is None,
+        "blocked_reason":reason,
+    }
 
 def search_restaurants(
     db:Session,
@@ -38,6 +46,8 @@ def search_restaurants(
     q:str | None=None,
     include_closed:bool=False,
     exclude_allergens:list[str] | None=None,
+    min_spice:int |None=None,
+    limit:int |None=None,
 )->list[dict]:
     try:
         search_city=normalize_city(city) if city else user.city
@@ -54,7 +64,11 @@ def search_restaurants(
         conditions.append(Restaurant.rating>=min_rating)
 
     if q:
-        conditions.append(Restaurant.name.ilike(f"%{q}%"))
+        conditions.append(or_(
+            Restaurant.name.ilike(f"%{q}%"),
+            Restaurant.cuisine.ilike(f"%{q}%"),
+            Dish.name.ilike(f"%{q}"),
+        ))
 
     if not include_closed:
         conditions.append(Restaurant.is_open.is_(True))
@@ -69,6 +83,9 @@ def search_restaurants(
     if max_price is not None:
         conditions.append(Dish.price<=max_price)
 
+    if min_spice is not None:
+        conditions.append(Dish.spice_level>=min_spice)
+
     if max_spice is not None:
         conditions.append(Dish.spice_level<=max_spice)
 
@@ -76,28 +93,32 @@ def search_restaurants(
         select(Restaurant,Dish)
         .join(Dish,Dish.restaurant_id==Restaurant.id)
         .where(*conditions)
-        .order_by(Restaurant.rating.desc(),Restaurant.id)
+        .order_by(Restaurant.rating.desc(),Restaurant.id,Dish.rating.desc(),Dish.id)
     )
 
     #fastest dish per restaurant, counting only dishes this user can eat
-    fastest={}
+    results={}
 
     for restaurant,dish in db.execute(stmt):
         if blocked_reason(user,dish,exclude_allergens):
             continue
 
-        _,prep=fastest.get(restaurant.id,(restaurant,dish.prep_minutes))
-        fastest[restaurant.id]=(restaurant,min(prep,dish.prep_minutes))
+        eta=eta_minutes(dish.prep_minutes,restaurant,user)
 
-    results=[]
+        if max_eta is not None and eta>max_eta:
+            continue
 
-    for restaurant,prep in fastest.values():
-        eta=eta_minutes(prep,restaurant,user)
+        result=results.setdefault(restaurant.id,{
+            **restaurant_dict(restaurant),
+            "eta_minutes":eta,
+            "matching_dishes":[],
+        })
+        result["eta_minutes"]=min(result["eta_minutes"],eta)
 
-        if max_eta is None or eta<=max_eta:
-            results.append({**restaurant_dict(restaurant),"eta_minutes":eta})
+        if len(result["matching_dishes"])<MAX_MATCHING_DISHES:
+            result["matching_dishes"].append(dish_dict(dish,eta,None))
 
-    return results
+    return list (results.values())[:limit]
 
 
 def get_menu(
@@ -125,11 +146,7 @@ def get_menu(
         if reason and not include_unsafe:
             continue
 
-        dishes.append({
-            **to_dict(dish),
-            "eta_minutes":eta_minutes(dish.prep_minutes,restaurant,user),
-            "safe_for_you":reason is None,
-            "blocked_reason":reason,
-        })
+        eta=eta_minutes(dish.prep_minutes,restaurant,user)
+        dishes.append(dish_dict(dish,eta,reason))
 
     return {**restaurant_dict(restaurant),"dishes":dishes}

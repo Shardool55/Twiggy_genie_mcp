@@ -122,7 +122,7 @@ def add_item(
 
 def find_item(cart:Cart | None,item_id:str)->CartItem:
     for item in cart.items if cart else []:
-        if item.id==item_id:
+        if item_id in (item.id,item.dish_id):
             return item
 
     raise not_found("Cart item")
