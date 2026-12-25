@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict
-from decimal import Decimal
+# from decimal import Decimal
 
 class DishResponse(BaseModel):
     id:str
@@ -9,7 +9,7 @@ class DishResponse(BaseModel):
     jain_friendly: bool
     spice_level: int
     allergens: list[str]
-    price: Decimal
+    price: float
     prep_minutes: int
     eta_minutes: int
     safe_for_you: bool
