@@ -11,6 +11,7 @@ from ..models.user import User
 from ..models.cart import Cart,CartItem
 from ..models.order import Order,OrderItem
 from ..models.order_confirmation import OrderConfirmation
+from ..services.order_simulator import advance_order_status
 from ..core.security import get_current_user
 from ..schemas.order import(
     OrderPreviewResponse,
@@ -281,6 +282,52 @@ def cancel_order(
 
     return OrderResponse(
         id=order.id,
+        restaurant_id=order.restaurant_id,
+        status=order.status,
+        items=items,
+        subtotal=order.subtotal,
+        delivery_fee=order.delivery_fee,
+        total=order.total,
+        delivery_address=order.delivery_address,
+        created_At=order.created_at,
+    )
+
+@router.post("/{order_id}/advance",response_model=OrderResponse)
+def advance_order(
+    order_id:str,
+    db:Session=Depends(get_db),
+    user:User=Depends(get_current_user),
+):
+    order=db.query(Order).filter(
+        Order.id==order_id,
+        Order.user_id==user.id,
+    ).first()
+
+    if not order:
+        raise HTTPException(404,"Order not found")
+
+    previous_status=order.status
+    advance_order_status(order)
+
+    if order.status==previous_status:
+        raise HTTPException(400,"Order cannot advance further")
+
+    db.commit()
+    db.refresh(order)
+
+    items=[
+        {
+            "dish_id":item.dish_id,
+            "dish_name":item.dish_name,
+            "quantity":item.quantity,
+            "unit_price":item.unit_price,
+            "subtotal":item.unit_price* item.quantity,
+        }
+        for item in order.items
+    ]
+
+    return OrderResponse(
+        id=order_id,
         restaurant_id=order.restaurant_id,
         status=order.status,
         items=items,
