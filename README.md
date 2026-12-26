@@ -2,8 +2,8 @@
 
 A food delivery backend that AI assistants can order from. It has a REST API, an MCP server with 8 tools, and Genie, a chat agent that uses those same tools.
 
-- **Live app:** _added after deployment_
-- **MCP endpoint:** `/mcp` on the same address
+- **Live app:** https://twiggy-genie-javw.onrender.com
+- **MCP endpoint:** `https://twiggy-genie-javw.onrender.com/mcp`
 - **How it is built and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ### Test logins
@@ -50,19 +50,19 @@ Open http://127.0.0.1:8000 for the chat and http://127.0.0.1:8000/docs for the A
 ### Getting a test token
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-javw.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Pune", "budget": 500}'
 ```
 
-Every call creates a new user. The token works for 7 days.
+For a local server, use `http://127.0.0.1:8000` here and below. Every call creates a new user. The token works for 7 days.
 
 ### Connecting an MCP client
 
 The server is at `/mcp` (Streamable HTTP) and needs the token from above as a bearer token. For Claude Code:
 
 ```bash
-claude mcp add --transport http twiggy http://127.0.0.1:8000/mcp \
+claude mcp add --transport http twiggy https://twiggy-genie-javw.onrender.com/mcp \
   --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
@@ -116,7 +116,7 @@ How it works and why:
 
 Genie agent, chat page and eval runner (`backend/agent/`, `backend/api/chat.py`, `backend/static/`, `evals/`) - code written and tested by Claude Code. The design and its reasons are in ARCHITECTURE.md.
 
-README structure, ARCHITECTURE.md and the Render config - written by Claude Code.
+README structure, ARCHITECTURE.md, the Render config and the uptime ping - written by Claude Code.
 
 ### Things that had to change along the way
 

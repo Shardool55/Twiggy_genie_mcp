@@ -6,7 +6,7 @@ services:
     region: singapore
     buildCommand: uv sync --frozen --no-dev && uv run --no-dev alembic upgrade head
     startCommand: uv run --no-dev uvicorn twiggy_genie_mcp.backend.main:app --host 0.0.0.0 --port $PORT
-    #not /api/health: that one queries Neon, and constant checks would use up its free hours
+    #the chat page does not touch the database, so constant checks don't use up Neon's free hours
     healthCheckPath: /
     envVars:
       - key: DATABASE_URL

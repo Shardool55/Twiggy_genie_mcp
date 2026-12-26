@@ -3,7 +3,6 @@ from pathlib import Path
 from fastapi import FastAPI,Request
 from fastapi.responses import FileResponse,JSONResponse
 from .core.config import settings
-from .api.health import router as health_router
 from .api.restaurants import router as restarant_router
 from .api.auth import router as auth_router
 from .api.cart import router as cart_router
@@ -17,11 +16,6 @@ app=FastAPI(
     title=settings.app_name,
     debug=settings.debug,
     lifespan=lambda app:mcp.session_manager.run()
-)
-
-app.include_router(
-    health_router,
-    prefix="/api"
 )
 
 app.include_router(
