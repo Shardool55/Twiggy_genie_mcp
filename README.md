@@ -167,9 +167,21 @@ How it works and why:
 
 Genie agent, chat page and eval runner (`backend/agent/`, `backend/api/chat.py`, `backend/static/`, `evals/`) - code written and tested by Claude Code. The design and its reasons are in ARCHITECTURE.md.
 
+Chat page redesign - I chose the design language from a reference image, Claude Code wrote the HTML and CSS, drew the heading font (`twiggy-block.woff2`) and cut out the dish photos.
+
 README structure, ARCHITECTURE.md, the Render config and the uptime ping - written by Claude Code.
 
 ### Things that had to change along the way
 
 - Money in API responses went from decimal to float, because MCP clients expect plain numbers. The calculations still use decimal.
 - Shared base functions were changed because MCP can't use FastAPI's `Depends`.
+
+## Credits
+
+Photos were cropped, and the dishes were cut out of their backgrounds.
+
+- Gulab jamun: [Rishabh (RISHU83)](https://www.flickr.com/photos/9126603@N05/8852398661), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Dosa: [ideowl](https://www.flickr.com/photos/58163275@N00/4449357025), CC BY 2.0
+- Biryani: [jay galvin](https://www.flickr.com/photos/36957368@N00/17186684696), CC BY 2.0
+- Vada pav: [Swetha B Chandran](https://wordpress.org/photos/photo/1176aa93f2/), CC0
+- Font: [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) by Carrois Apostrophe, SIL Open Font License

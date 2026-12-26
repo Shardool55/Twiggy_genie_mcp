@@ -1,4 +1,5 @@
 import json
+import re
 from uuid import uuid4
 
 import httpx2
@@ -189,3 +190,10 @@ def test_memory_is_cut_at_a_user_message():
 def test_chat_page(api):
     assert "Twiggy Genie" in api.get("/").text
     assert api.head("/").status_code==200
+
+
+def test_chat_page_files_are_served(api):
+    files=set(re.findall(r'/static/[\w.-]+',api.get("/").text))
+    assert len(files)==6
+    for file in files:
+        assert api.get(file).status_code==200,file

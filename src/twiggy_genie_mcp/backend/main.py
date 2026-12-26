@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI,Request
 from fastapi.responses import FileResponse,JSONResponse
+from fastapi.staticfiles import StaticFiles
 from .core.config import settings
 from .api.restaurants import router as restarant_router
 from .api.auth import router as auth_router
@@ -59,10 +60,15 @@ def handle_service_error(request:Request,error:ServiceError):
         },
     )
 
+STATIC=Path(__file__).parent/"static"
+
+#fonts and photos for the chat page
+app.mount("/static",StaticFiles(directory=STATIC))
+
 #HEAD too, because uptime monitors use it
 @app.api_route("/",methods=["GET","HEAD"],include_in_schema=False)
 def chat_page():
-    return FileResponse(Path(__file__).parent/"static"/"index.html")
+    return FileResponse(STATIC/"index.html")
 
 #keep this last: it catches every path the routes above did not match
 app.mount("/",mcp_app)
