@@ -7,6 +7,7 @@ from .api.auth import router as auth_router
 from .api.cart import router as cart_router
 from .api.eval import router as eval_router
 from .api.orders import router as order_router
+from .api.chat import router as chat_router
 from .services.errors import ServiceError
 from .mcp_server import mcp,mcp_app
 
@@ -43,6 +44,11 @@ app.include_router(
 
 app.include_router(
     eval_router,
+    prefix="/api"
+)
+
+app.include_router(
+    chat_router,
     prefix="/api"
 )
 

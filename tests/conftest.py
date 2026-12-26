@@ -1,8 +1,12 @@
 import os
+import socket
+import threading
+import time
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
+import uvicorn
 
 #must run before the app is imported, so tests never use the database from .env
 os.environ["DATABASE_URL"]=os.environ.get(
@@ -78,6 +82,26 @@ def database():
     with SessionLocal() as db:
         if not db.scalar(select(func.count()).select_from(Restaurant)):
             seed_database()
+
+
+@pytest.fixture(scope="session")
+def url(database):
+    """Runs the real app on a free port, so we test it like an outside client.
+    Shared by all tests, because the MCP session manager can only start once."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        port=sock.getsockname()[1]
+
+    server=uvicorn.Server(uvicorn.Config(app,port=port,log_level="warning"))
+    thread=threading.Thread(target=server.run)
+    thread.start()
+    while not server.started:
+        assert thread.is_alive(),"server failed to start"
+        time.sleep(0.05)
+
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit=True
+    thread.join()
 
 
 @pytest.fixture

@@ -14,6 +14,7 @@ class OrderPreviewResponse(BaseModel):
     confirmation_id:str
     expires_at:datetime
     restaurant_id:str
+    restaurant_name:str
     items: list[OrderItemResponse]
     subtotal:float
     delivery_fee:float

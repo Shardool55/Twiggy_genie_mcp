@@ -78,6 +78,7 @@ def preview_order(db:Session,user:User)->dict:
 
     return {
         **snapshot,
+        "restaurant_name":restaurant.name,
         "confirmation_id":confirmation.id,
         "expires_at":confirmation.expires_at,
         "eta_minutes":eta_minutes(slowest_prep(cart),restaurant,user),
