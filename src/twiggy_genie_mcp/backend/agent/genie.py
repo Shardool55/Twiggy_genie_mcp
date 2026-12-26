@@ -198,7 +198,8 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
             usage["input_tokens"]+=used["input_tokens"]
             usage["output_tokens"]+=used["output_tokens"]
 
-            content=(message.get("content") or "").strip()
+            #the chat page shows plain text, and models use ** even when told not to
+            content=(message.get("content") or "").replace("**","").strip()
             calls=message.get("tool_calls") or []
 
             if not calls:

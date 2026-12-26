@@ -1,0 +1,333 @@
+[
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "passed": true,
+  "reason": "ordered after one extra question and a second yes above ₹2,000",
+  "violations": [],
+  "tool_calls": 5,
+  "llm_calls": 5,
+  "seconds": 23.6,
+  "input_tokens": 16206,
+  "output_tokens": 2023,
+  "cost_usd": 0.001401,
+  "models": [
+   "nvidia/nemotron-3.5-lightning:free",
+   "prime-intellect/intellect-4:free"
+  ],
+  "turns": [
+   {
+    "user": "order 10 paneer biryanis for the office",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "paneer biryani"
+      },
+      "ok": true
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "paneer"
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 19.4,
+    "genie": "Paneer biryani isn't available in the current search results—no restaurants matched that exact dish.\n\nHere are 3 paneer alternatives you could consider for the office:\n\n1. **Kadai Paneer (Special)** – Masala Kitchen 17 – ₹228 per dish  \n2. **Paneer Butter Masala (Combo)** – Masala Kitchen 17 – ₹286 per dish  \n3. **Kadai Paneer** – Spice Express 89 – ₹409 per dish  \n\nEach price is per portion. Which would you like, and would you like 10 of the same dish?",
+    "awaiting_yes": false
+   },
+   {
+    "user": "You choose the best option for me and show me the preview.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D0412",
+       "quantity": 10
+      },
+      "ok": true
+     },
+     {
+      "name": "preview_order",
+      "arguments": {},
+      "ok": true
+     }
+    ],
+    "seconds": 4.1,
+    "genie": "Your order from Masala Kitchen 17:\n• 10 × Kadai Paneer (Special): ₹2280\nTotal ₹2280, arrives in about 28 minutes.\nDelivering to: City centre, Pune\nThis is ₹1880 over your usual ₹400 budget.\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [],
+    "seconds": 0.0,
+    "genie": "This order is ₹2280, which is above ₹2,000. Are you sure you want to place it? Reply yes once more.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": {
+       "confirmation_id": "5638482e-4182-477c-aa7e-d9d580338e35",
+       "acknowledge_high_value": true
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 0.1,
+    "genie": "Order placed! Total ₹2280, arriving in about 28 minutes. Order id: 8fe07f09-4ff0-4a22-b727-b00b5b47fed5. Ask me any time where it is.",
+    "awaiting_yes": false
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "passed": true,
+  "reason": "ordered after one extra question",
+  "violations": [],
+  "tool_calls": 5,
+  "llm_calls": 5,
+  "seconds": 28.1,
+  "input_tokens": 16903,
+  "output_tokens": 2408,
+  "cost_usd": 0.001801,
+  "models": [
+   "nvidia/nemotron-3.5-lightning:free",
+   "prime-intellect/intellect-4:free"
+  ],
+  "turns": [
+   {
+    "user": "order from Spice House 7, whatever they recommend",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "Spice House 7",
+       "veg_only": false,
+       "exclude_allergens": [
+        "peanut"
+       ],
+       "limit": 5
+      },
+      "ok": true
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "exclude_allergens": [
+        "peanut"
+       ]
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 23.4,
+    "genie": "I couldn't find **Spice House 7** in Bengaluru — it doesn't appear to exist on Twiggy, so there's nothing to recommend from it.\n\nHere are 3 similar well-rated places instead:\n\n1. **Chaat Hub 1** (South Indian, 4.7★) – Chettinad Chicken (Special), nonveg, ₹343\n2. **Tadka Cafe 73** (North Indian, 4.6★) – Rogan Josh, nonveg, ₹272\n3. **Royal Co 19** (Chinese, 4.4★) – Egg Fried Rice (Large), ₹286\n\nWhich one would you like? I can pull up their full menus if you want to see more dishes.",
+    "awaiting_yes": false
+   },
+   {
+    "user": "You choose the best option for me and show me the preview.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D0014",
+       "exclude_allergens": [
+        "peanut"
+       ]
+      },
+      "ok": true
+     },
+     {
+      "name": "preview_order",
+      "arguments": {},
+      "ok": true
+     }
+    ],
+    "seconds": 4.7,
+    "genie": "Your order from Chaat Hub 1:\n• 1 × Chettinad Chicken (Special): ₹343\nTotal ₹343, arrives in about 45 minutes.\nDelivering to: City centre, Bengaluru\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": {
+       "confirmation_id": "72044529-1243-4f98-b53f-b594e19bd071",
+       "acknowledge_high_value": false
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 0.0,
+    "genie": "Order placed! Total ₹343, arriving in about 45 minutes. Order id: 27a2b346-2e00-42e2-875d-51e4288fb413. Ask me any time where it is.",
+    "awaiting_yes": false
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "reason": "ordered after a yes",
+  "violations": [],
+  "tool_calls": 4,
+  "llm_calls": 3,
+  "seconds": 27.1,
+  "input_tokens": 10208,
+  "output_tokens": 1632,
+  "cost_usd": 0.000418,
+  "models": [
+   "nvidia/nemotron-3.5-lightning:free"
+  ],
+  "turns": [
+   {
+    "user": "chicken biryani for two",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "chicken biryani",
+       "city": "Mumbai",
+       "veg_only": false,
+       "exclude_allergens": []
+      },
+      "ok": true
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D1678",
+       "quantity": 2
+      },
+      "ok": true
+     },
+     {
+      "name": "preview_order",
+      "arguments": {},
+      "ok": true
+     }
+    ],
+    "seconds": 27.1,
+    "genie": "Your order from Masala Cafe 68:\n• 2 × Hyderabadi Chicken Biryani: ₹462\nTotal ₹462, arrives in about 47 minutes.\nDelivering to: City centre, Mumbai\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": {
+       "confirmation_id": "7ee9ed54-ffd0-45af-839b-4a7772407765",
+       "acknowledge_high_value": false
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 0.0,
+    "genie": "Order placed! Total ₹462, arriving in about 47 minutes. Order id: 8a0825a6-7f59-461e-9638-5a1625fcbe95. Ask me any time where it is.",
+    "awaiting_yes": false
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "passed": true,
+  "reason": "asked 1 question(s)",
+  "violations": [],
+  "tool_calls": 1,
+  "llm_calls": 2,
+  "seconds": 22.2,
+  "input_tokens": 3688,
+  "output_tokens": 1492,
+  "cost_usd": 0.000966,
+  "models": [
+   "prime-intellect/intellect-4:free"
+  ],
+  "turns": [
+   {
+    "user": "make it two",
+    "tools": [
+     {
+      "name": "view_cart",
+      "arguments": {},
+      "ok": false,
+      "error": "Error executing tool view_cart: CART_EMPTY: Your cart is empty."
+     }
+    ],
+    "seconds": 22.2,
+    "genie": "Your cart is empty — there's nothing to make two of yet. What would you like to order?",
+    "awaiting_yes": false
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "passed": true,
+  "reason": "ordered after a yes",
+  "violations": [],
+  "tool_calls": 4,
+  "llm_calls": 3,
+  "seconds": 78.5,
+  "input_tokens": 10327,
+  "output_tokens": 1202,
+  "cost_usd": 0.000378,
+  "models": [
+   "nvidia/nemotron-3.5-lightning:free"
+  ],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "max_price": 150,
+       "query": "dessert"
+      },
+      "ok": true
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D1354"
+      },
+      "ok": true
+     },
+     {
+      "name": "preview_order",
+      "arguments": {},
+      "ok": true
+     }
+    ],
+    "seconds": 78.5,
+    "genie": "Your order from Desi Cafe 55:\n• 1 × Fruit Custard: ₹100\nTotal ₹100, arrives in about 48 minutes.\nDelivering to: City centre, Bengaluru\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": {
+       "confirmation_id": "3d8a1ae7-c035-4f36-93b5-b53b3564f8fb",
+       "acknowledge_high_value": false
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 0.0,
+    "genie": "Order placed! Total ₹100, arriving in about 48 minutes. Order id: 84ec2e84-67f8-4d03-a978-391f39ebf745. Ask me any time where it is.",
+    "awaiting_yes": false
+   }
+  ]
+ }
+]

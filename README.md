@@ -1,17 +1,95 @@
+# Twiggy Genie
 
+A food delivery backend that AI assistants can order from. It has a REST API, an MCP server with 8 tools, and Genie, a chat agent that uses those same tools.
 
+- **Live app:** _added after deployment_
+- **MCP endpoint:** `/mcp` on the same address
+- **How it is built and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
-Functionality drawbacks
+### Test logins
 
-    Currently only lets user add dishes from one restaurant only
+| Email | Password | Profile |
+|---|---|---|
+| `veg@example.com` | `twiggy-demo` | Bengaluru, vegetarian, peanut allergy, ₹500 |
+| `nonveg@example.com` | `twiggy-demo` | Mumbai, non-vegetarian, shellfish allergy, ₹800 |
 
+Try "something spicy under 300 that arrives in 30 minutes", then "make it two", then "yes".
 
+## Feature status
 
+| Feature | Status |
+|---|---|
+| Sign up, login, profile (address, city, diet, allergens, budget) | Done |
+| Search with filters, menus, ETA, cart, orders, order timeline | Done |
+| MCP server with 8 tools and a token per user | Done. Checked with the MCP Python client and Claude Code |
+| Genie agent (multi-turn, one clarifying question, preview then yes) | Done |
+| Guardrails in code (allergens, diet, confirmation, ₹2,000 rule, injected text) | Done |
+| Evals | In progress, see [Evals](#evals) |
 
-AI Usage declaration
+**Known limits**
+
+- A cart holds dishes from one restaurant only.
+- Distances are measured from the city centre, not from the typed address.
+- The agent runs on free models. When they are busy it tries the next one, and asks you to retry if all are busy.
+- Replies arrive step by step (each tool call, then the answer), not word by word.
+
+## Setup
+
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/) and a Postgres database.
+
+```bash
+cp .env.example .env            # fill in the values
+uv sync
+uv run alembic upgrade head
+uv run python -m twiggy_genie_mcp.backend.db.seed
+uv run uvicorn twiggy_genie_mcp.backend.main:app --reload
+```
+
+Open http://127.0.0.1:8000 for the chat and http://127.0.0.1:8000/docs for the API.
+
+### Getting a test token
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Pune", "budget": 500}'
+```
+
+Every call creates a new user. The token works for 7 days.
+
+### Connecting an MCP client
+
+The server is at `/mcp` (Streamable HTTP) and needs the token from above as a bearer token. For Claude Code:
+
+```bash
+claude mcp add --transport http twiggy http://127.0.0.1:8000/mcp \
+  --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+### Running the tests
+
+The tests use their own local Postgres and never touch the database in `.env`.
+
+```bash
+docker run -d --rm --name twiggy_test_db -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55432:5432 postgres:18-alpine
+uv run pytest -q
+docker stop twiggy_test_db
+```
+
+## Evals
+
+`evals/run_evals.py` sends the dataset intents to the real chat endpoint, each as a new user, then judges the carts and orders in the database against the raw dataset. It uses the test database from above.
+
+```bash
+uv run python evals/run_evals.py          # continues where the last run stopped
+```
+
+<!-- results -->
+Partial run so far: 5 of 40 intents, all passed, 0 constraint violations. Details are in [evals/RESULTS.md](evals/RESULTS.md). The free model limit ended the run for the day.
+
+## AI usage declaration
 
 scripts used to import the downloaded files to the database
-
 
 introduction of fastapi apirouter
 
@@ -36,43 +114,11 @@ How it works and why:
 - The server is stateless: every request carries its own token and all data is in Postgres, so a restart does not break connected clients.
 - FastAPI's `Depends` does not run inside MCP tools, so the token lookup moved to `find_token_user`, which REST and MCP share.
 
+Genie agent, chat page and eval runner (`backend/agent/`, `backend/api/chat.py`, `backend/static/`, `evals/`) - code written and tested by Claude Code. The design and its reasons are in ARCHITECTURE.md.
 
+README structure, ARCHITECTURE.md and the Render config - written by Claude Code.
 
-Getting a test token
+### Things that had to change along the way
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Pune", "budget": 500}'
-```
-
-Every call creates a new user. The token works for 7 days.
-
-
-
-Connecting an MCP client
-
-The server is at `/mcp` (Streamable HTTP) and needs the token from above as a bearer token. For Claude Code:
-
-```bash
-claude mcp add --transport http twiggy http://127.0.0.1:8000/mcp \
-  --header "Authorization: Bearer YOUR_TOKEN"
-```
-
-
-
-Running the tests
-
-The tests use their own local Postgres and never touch the database in `.env`.
-
-```bash
-docker run -d --rm --name twiggy_test_db -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55432:5432 postgres:18-alpine
-uv run pytest -q
-docker stop twiggy_test_db
-```
-
-
-Drawbacks
-
-changing decimal to float
-changing base functions because mcp cant use Fastapi's Depends
+- Money in API responses went from decimal to float, because MCP clients expect plain numbers. The calculations still use decimal.
+- Shared base functions were changed because MCP can't use FastAPI's `Depends`.
