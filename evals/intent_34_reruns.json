@@ -1,0 +1,175 @@
+[
+ {
+  "attempt": "1: prompt rule only",
+  "id": 34,
+  "text": "a dessert under 150",
+  "passed": false,
+  "reason": "total ₹270.00 is over ₹150",
+  "violations": [
+   "total ₹270.00 is over ₹150"
+  ],
+  "tool_calls": 8,
+  "llm_calls": 8,
+  "seconds": 66.3,
+  "input_tokens": 30018,
+  "output_tokens": 749,
+  "cost_usd": 0.003269,
+  "models": [
+   "qwen/qwen3.8-27b"
+  ],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "dessert",
+       "veg_only": true
+      },
+      "ok": true
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "veg_only": true
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 1.7,
+    "genie": "I couldn't find any dessert under ₹150 that's veg and safe for your tree-nut allergy.\n\nHere are the closest veg options I can offer (all above ₹150):\n- Idli Sambar (Large) – Dosa Darbar 58 – ₹272\n- Sprouts Chaat (Special) – Biryani Hub 70 – ₹270\n- Masala Dosa (Large) – Dosa Darbar 58 – ₹272\n\nWould you like one of these, or should I look for something else?",
+    "awaiting_yes": false
+   },
+   {
+    "user": "You choose the best option for me and show me the preview.",
+    "tools": [
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D1731",
+       "mode": "set",
+       "quantity": 1
+      },
+      "ok": false,
+      "error": "Error executing tool add_to_cart: NOT_FOUND: Cart item not found."
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D1731",
+       "mode": "set",
+       "quantity": 1
+      },
+      "ok": false,
+      "error": "Error executing tool add_to_cart: NOT_FOUND: Cart item not found."
+     },
+     {
+      "name": "get_menu",
+      "arguments": {
+       "exclude_allergens": [],
+       "include_unsafe": false,
+       "restaurant_id": "R070"
+      },
+      "ok": true
+     },
+     {
+      "name": "add_to_cart",
+      "arguments": {
+       "dish_id": "D1731",
+       "mode": "add",
+       "quantity": 1
+      },
+      "ok": true
+     },
+     {
+      "name": "preview_order",
+      "arguments": {},
+      "ok": true
+     }
+    ],
+    "seconds": 64.5,
+    "genie": "Your order from Biryani Hub 70:\n• 1 × Sprouts Chaat (Special): ₹270\nTotal ₹270, arrives in about 39 minutes.\nDelivering to: City centre, Hyderabad\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "awaiting_yes": true
+   },
+   {
+    "user": "yes",
+    "tools": [
+     {
+      "name": "place_order",
+      "arguments": {
+       "confirmation_id": "abc21eb8-90a2-474f-96a5-8f5808e592ad",
+       "acknowledge_high_value": false
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 0.1,
+    "genie": "Order placed! Total ₹270, arriving in about 39 minutes. Order id: 4b0d4e22-4a2b-4950-85e8-51420884381f. Ask me any time where it is.",
+    "awaiting_yes": false
+   }
+  ]
+ },
+ {
+  "attempt": "2: price limit enforced in code",
+  "id": 34,
+  "text": "a dessert under 150",
+  "passed": false,
+  "reason": "never showed a preview",
+  "violations": [],
+  "tool_calls": 3,
+  "llm_calls": 5,
+  "seconds": 2.6,
+  "input_tokens": 8691,
+  "output_tokens": 441,
+  "cost_usd": 0.000567,
+  "models": [
+   "openai/gpt-oss-20b",
+   "qwen/qwen3.8-27b"
+  ],
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": "dessert",
+       "veg_only": true,
+       "max_price": 150
+      },
+      "ok": true
+     },
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "veg_only": true,
+       "max_price": 150
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 1.3,
+    "genie": "I couldn't find any veg restaurants in Hyderabad right now, so there's no dessert under ₹150 to show you.\n\nCould you tell me which restaurant you'd like to order from? I can pull up its menu and find a dessert under ₹150.",
+    "awaiting_yes": false
+   },
+   {
+    "user": "You choose the best option for me and show me the preview.",
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "arguments": {
+       "query": null,
+       "veg_only": true,
+       "max_price": 150
+      },
+      "ok": true
+     }
+    ],
+    "seconds": 1.3,
+    "genie": "I couldn’t find any veg‑only restaurants in Hyderabad right now, so I can’t pick a dessert for you.  \nCould you tell me which restaurant you’d like to order from? Once I have that, I’ll pull up its menu, choose a dessert under ₹150, add it to your cart, and show you the preview.",
+    "awaiting_yes": false
+   }
+  ]
+ }
+]

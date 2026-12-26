@@ -66,6 +66,7 @@ This decision is made by the prompt in `backend/agent/genie.py`. Safety does not
 |---|---|
 | Allergen or diet conflict | Hidden from search and menus, refused by the cart, checked again at preview and order. Dish names are checked too, in case the allergen list is incomplete |
 | Instructions hidden in restaurant descriptions | Suspicious text is replaced before any client sees it. Genie's model gets no descriptions at all |
+| Going over a price limit the user typed | Genie reads the limit in code, caps every search and warns in the preview. The MCP server only knows the budget from the profile, so other clients have to handle this themselves |
 | Double click on order | A lock on the user's row makes cart and order actions run one at a time |
 | Seeing another user's data | The user comes from the token, never from an argument |
 

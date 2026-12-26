@@ -12,7 +12,7 @@ PROVIDERS={
     "groq":("https://api.groq.com/openai/v1/chat/completions",settings.groq_api_key),
 }
 
-#per-minute limits clear quickly, so one more round is worth a short wait
+#per-minute limits clear quickly, so two more rounds are worth a short wait
 RETRY_WAIT_SECONDS=20
 
 
@@ -28,7 +28,7 @@ def available_models()->list[tuple[str,str]]:
 async def ask_llm(messages:list[dict],tools:list[dict])->tuple[dict,dict]:
     """Returns (assistant message, {"model","input_tokens","output_tokens"})."""
     async with httpx2.AsyncClient(timeout=60) as http:
-        for attempt in range(2):
+        for attempt in range(3):
             if attempt:
                 await asyncio.sleep(RETRY_WAIT_SECONDS)
 

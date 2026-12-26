@@ -44,6 +44,7 @@ DISHES={dish["id"]:dish for dish in load("dishes.json")}
 RESTAURANTS={restaurant["id"]:restaurant for restaurant in load("restaurants.json")}
 
 DIETS={"veg":{"veg"},"jain":{"veg"},"eggetarian":{"veg","egg"},"nonveg":{"veg","egg","nonveg"}}
+PAUSE_SECONDS=25
 FOLLOW_UP="You choose the best option for me and show me the preview."
 
 #we pay nothing on the free tier. This is what the same tokens cost on the paid version, $ per million
@@ -261,9 +262,16 @@ def main():
     url=start_server()
 
     for id in todo:
-        try:
-            result=run_intent(url,INTENTS[id])
-        except OutOfQuota:
+        #free tiers limit tokens per minute: go slowly, and start an intent again after a pause.
+        #these pauses are not part of the measured latency
+        for attempt in range(4):
+            time.sleep(PAUSE_SECONDS*(attempt+1))
+            try:
+                result=run_intent(url,INTENTS[id])
+                break
+            except OutOfQuota:
+                print(id,"hit a limit",flush=True)
+        else:
             print("The free tier limit is used up. Run this again later to continue.")
             break
         results[id]=result

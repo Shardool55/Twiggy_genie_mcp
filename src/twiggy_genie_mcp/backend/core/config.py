@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         "openrouter|prime-intellect/intellect-4:free,"
         "groq|openai/gpt-oss-120b,"
         "groq|qwen/qwen3.8-27b,"
+        "groq|openai/gpt-oss-20b,"
         "openrouter|nvidia/nemotron-3.5-lightning:free,"
         "openrouter|z-ai/glm-5.3:free"
     )

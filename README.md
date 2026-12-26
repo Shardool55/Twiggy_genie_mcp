@@ -24,7 +24,7 @@ Try "something spicy under 300 that arrives in 30 minutes", then "make it two", 
 | MCP server with 8 tools and a token per user | Done. Checked with the MCP Python client and Claude Code |
 | Genie agent (multi-turn, one clarifying question, preview then yes) | Done |
 | Guardrails in code (allergens, diet, confirmation, ₹2,000 rule, injected text) | Done |
-| Evals | In progress, see [Evals](#evals) |
+| Evals | Done, 39 of 40 passed. See [Evals](#evals) |
 
 **Known limits**
 
@@ -84,8 +84,32 @@ docker stop twiggy_test_db
 uv run python evals/run_evals.py          # continues where the last run stopped
 ```
 
-<!-- results -->
-Partial run so far: 5 of 40 intents, all passed, 0 constraint violations. Details are in [evals/RESULTS.md](evals/RESULTS.md). The free model limit ended the run for the day.
+All 40 dataset intents were run once:
+
+| Metric | Result |
+|---|---|
+| Task success | 39/40 (98%) |
+| Constraint violations | 1 (over the price limit). None for allergens, diet, closed restaurants or missing confirmation |
+| Average tool calls | 3.2 |
+| Latency per task | mean 16.0s, median 12.8s, p95 45.6s, including waits for busy free models |
+| Cost | $0 paid. At paid prices about $0.0012 per task |
+
+Every intent is listed in [evals/RESULTS.md](evals/RESULTS.md), and the full conversations are in `evals/results.json`.
+
+**The failure (intent 34, "a dessert under 150"):** nothing matched, so the agent offered desserts up to ₹200. The simulated user said "you choose", and it ordered a dish for ₹184. The server allowed it because it never sees a price limit that is only mentioned in chat.
+
+**What changed:**
+
+1. First only the prompt: "alternatives must keep the user's limits". On the rerun the agent ordered a dish for ₹270, so that did not work.
+2. Then code: `agent/price_limit.py` reads the limit from the user's own messages, caps every search with it, and adds a warning to the preview if the total goes over. On the next rerun nothing over ₹150 was offered or ordered.
+
+The dataset has no matching dish at ₹150 or less for this user, so "nothing available" is the right answer. The eval script still marks it as failed because it expects an order. The table above is the original full run and was not changed. Both reruns are in `evals/intent_34_reruns.json`. The other intents were not run again after this change.
+
+**How to read these numbers**
+
+- Four free models took turns, depending on which one was available.
+- The dataset repeats about a dozen requests across cities, so 40 intents are not 40 different situations.
+- For "refuse or offer an alternative" intents, the check is that nothing unsafe is in the cart and nothing was ordered. It does not grade the wording.
 
 ## AI usage declaration
 

@@ -12,6 +12,7 @@ from ..models.chat import Chat
 from ..models.user import User
 from .confirm import is_yes
 from .llm import LLMUnavailable,ask_llm
+from .price_limit import price_limit
 
 MAX_STEPS=8
 #the prompt asks for this too, but in evals the model searched up to 6 times anyway
@@ -38,6 +39,8 @@ NO SAFE MATCH: search one more time with no query, keeping the other limits, the
 searches are the most you may do per message. Say plainly what is not
 available and why, name up to 3 alternatives with prices, and let the user choose. Do not add an
 alternative to the cart before they choose. Do the same when a named restaurant does not exist.
+Every alternative must keep the limits the user gave (price, time, spice). Go past a limit only when
+the user names a new one. "You choose" is not permission.
 
 EDITS: use add_to_cart with mode set, add or remove, then call preview_order again.
 
@@ -118,7 +121,7 @@ def recent(messages:list[dict])->list[dict]:
     return messages[starts[-MAX_REMEMBERED_TURNS]:] if len(starts)>MAX_REMEMBERED_TURNS else messages
 
 
-def preview_text(preview:dict,user:User)->str:
+def preview_text(preview:dict,user:User,limit:int | None)->str:
     """Written by code, so the user always agrees to the real items and total."""
     lines=[f"Your order from {preview['restaurant_name']}:"]
     lines+=[
@@ -127,6 +130,9 @@ def preview_text(preview:dict,user:User)->str:
     ]
     lines.append(f"Total ₹{preview['total']:.0f}, arrives in about {preview['eta_minutes']} minutes.")
     lines.append(f"Delivering to: {user.address}")
+
+    if limit and preview["total"]>limit:
+        lines.append(f"Careful: this is above the ₹{limit} limit you gave.")
 
     if preview["over_budget"]:
         lines.append(f"This is ₹{preview['over_by']:.0f} over your usual ₹{preview['budget']:.0f} budget.")
@@ -184,6 +190,7 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
         )}
 
         searches=0
+        limit=price_limit(messages)
 
         for _ in range(MAX_STEPS):
             if reply is not None:
@@ -230,6 +237,10 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
                     arguments,ok,result={},False,f"INVALID_TOOL_CALL: {error}"
                     yield "tool_call",{"name":name,"arguments":arguments}
                 else:
+                    #in evals the model forgot the user's price limit or raised it by itself
+                    if limit and name=="search_restaurants":
+                        arguments["max_price"]=min(limit,arguments.get("max_price") or limit)
+
                     yield "tool_call",{"name":name,"arguments":arguments}
                     ok,result=await call_tool(token,name,arguments)
 
@@ -252,7 +263,7 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
                     "high_value":preview["requires_high_value_ack"],
                     "asked_again":False,
                 }
-                reply=f"{content}\n\n{preview_text(preview,user)}".strip()
+                reply=f"{content}\n\n{preview_text(preview,user,limit)}".strip()
 
         if reply is None:
             reply="Sorry, I got stuck on that one. Could you say it another way?"

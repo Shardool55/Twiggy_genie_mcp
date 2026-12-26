@@ -7,6 +7,7 @@ import pytest
 from twiggy_genie_mcp.backend.agent import genie
 from twiggy_genie_mcp.backend.agent.confirm import is_yes
 from twiggy_genie_mcp.backend.agent.llm import LLMUnavailable
+from twiggy_genie_mcp.backend.agent.price_limit import price_limit
 from twiggy_genie_mcp.backend.models import Order
 
 
@@ -152,6 +153,26 @@ def test_search_is_taken_away_after_two(chat,shopper):
     chat(shopper(),"pizza",use("search_restaurants"),use("search_restaurants"),{"content":"Nothing found"})
     has_search=["search_restaurants" in json.dumps(tools) for _,tools in chat.seen]
     assert has_search==[True,True,False]
+
+
+@pytest.mark.parametrize("texts,limit",[
+    (["order something spicy under 300 that arrives in 30 minutes"],300),
+    (["dinner under ₹1,500"],1500),
+    (["lunch within 30 minutes"],None),
+    (["a dessert under 150","you choose"],150),
+    (["a dessert under 150","ok, up to 200"],200),
+    (["a dessert under 150","any price is fine"],None),
+])
+def test_price_limit(texts,limit):
+    assert price_limit([{"role":"user","content":text} for text in texts])==limit
+
+
+def test_model_cannot_raise_the_price_limit(chat,shopper):
+    s=shopper()
+    chat(s,"dessert under 150",use("search_restaurants"),{"content":"Nothing. Up to ₹200?"})
+    events=chat(s,"you choose",use("search_restaurants",max_price=200),*buy())
+    assert next(d for e,d in events if e=="tool_call")["arguments"]["max_price"]==150
+    assert "above the ₹150 limit" in said(events)["text"]
 
 
 def test_chat_needs_a_login(api):
