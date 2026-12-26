@@ -8,10 +8,12 @@ from .api.cart import router as cart_router
 from .api.eval import router as eval_router
 from .api.orders import router as order_router
 from .services.errors import ServiceError
+from .mcp_server import mcp,mcp_app
 
 app=FastAPI(
     title=settings.app_name,
-    debug=settings.debug
+    debug=settings.debug,
+    lifespan=lambda app:mcp.session_manager.run()
 )
 
 app.include_router(
@@ -58,3 +60,6 @@ def handle_service_error(request:Request,error:ServiceError):
 @app.get('/')
 def root():
     return {'message':'Welcome to Twiggy Genie'}
+
+#keep this last: it catches every path the routes above did not match
+app.mount("/",mcp_app)

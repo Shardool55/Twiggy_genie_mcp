@@ -67,7 +67,7 @@ def search_restaurants(
         conditions.append(or_(
             Restaurant.name.ilike(f"%{q}%"),
             Restaurant.cuisine.ilike(f"%{q}%"),
-            Dish.name.ilike(f"%{q}"),
+            Dish.name.ilike(f"%{q}%"),
         ))
 
     if not include_closed:
@@ -150,3 +150,5 @@ def get_menu(
         dishes.append(dish_dict(dish,eta,reason))
 
     return {**restaurant_dict(restaurant),"dishes":dishes}
+
+
