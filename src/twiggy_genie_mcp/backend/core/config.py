@@ -22,10 +22,11 @@ class Settings(BaseSettings):
 
     #tried from left to right. A model without a key is skipped, a busy one falls through to the next
     llm_models: str=(
-        "openrouter|z-ai/glm-5.3:free,"
+        "openrouter|prime-intellect/intellect-4:free,"
         "groq|openai/gpt-oss-120b,"
         "groq|qwen/qwen3.8-27b,"
-        "openrouter|google/gemma-4-31b-it:free"
+        "openrouter|nvidia/nemotron-3.5-lightning:free,"
+        "openrouter|z-ai/glm-5.3:free"
     )
 
     model_config=SettingsConfigDict(

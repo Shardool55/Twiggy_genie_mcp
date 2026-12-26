@@ -157,3 +157,8 @@ def test_memory_is_cut_at_a_user_message():
     turn=[{"role":"user"},{"role":"assistant"},{"role":"tool"},{"role":"assistant"}]
     kept=genie.recent(turn*10)
     assert kept[0]["role"]=="user" and len(kept)==4*genie.MAX_REMEMBERED_TURNS
+
+
+def test_chat_page(api):
+    assert "Twiggy Genie" in api.get("/").text
+    assert api.head("/").status_code==200

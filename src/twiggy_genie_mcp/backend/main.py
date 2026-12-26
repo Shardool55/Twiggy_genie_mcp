@@ -1,5 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI,Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse,JSONResponse
 from .core.config import settings
 from .api.health import router as health_router
 from .api.restaurants import router as restarant_router
@@ -63,9 +65,10 @@ def handle_service_error(request:Request,error:ServiceError):
         },
     )
 
-@app.get('/')
-def root():
-    return {'message':'Welcome to Twiggy Genie'}
+#HEAD too, because uptime monitors use it
+@app.api_route("/",methods=["GET","HEAD"],include_in_schema=False)
+def chat_page():
+    return FileResponse(Path(__file__).parent/"static"/"index.html")
 
 #keep this last: it catches every path the routes above did not match
 app.mount("/",mcp_app)
