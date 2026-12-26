@@ -148,6 +148,12 @@ def test_bad_tool_arguments_and_busy_model(chat,shopper):
     assert s.call("GET","/chat").json()["messages"]==[]
 
 
+def test_search_is_taken_away_after_two(chat,shopper):
+    chat(shopper(),"pizza",use("search_restaurants"),use("search_restaurants"),{"content":"Nothing found"})
+    has_search=["search_restaurants" in json.dumps(tools) for _,tools in chat.seen]
+    assert has_search==[True,True,False]
+
+
 def test_chat_needs_a_login(api):
     assert api.post("/api/chat",json={"message":"hi"}).status_code==401
     assert api.post("/api/chat",json={"message":"hi"},headers={"Authorization":"Bearer x"}).status_code==401

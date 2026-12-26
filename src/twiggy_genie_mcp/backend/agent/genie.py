@@ -14,6 +14,8 @@ from .confirm import is_yes
 from .llm import LLMUnavailable,ask_llm
 
 MAX_STEPS=8
+#the prompt asks for this too, but in evals the model searched up to 6 times anyway
+MAX_SEARCHES=2
 MAX_REMEMBERED_TURNS=6
 
 SYSTEM_PROMPT="""You are Genie, the ordering assistant of the food delivery app Twiggy.
@@ -181,9 +183,14 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
             budget=user.budget,
         )}
 
+        searches=0
+
         for _ in range(MAX_STEPS):
             if reply is not None:
                 break
+
+            if searches>=MAX_SEARCHES:
+                tools=[tool for tool in tools if tool["function"]["name"]!="search_restaurants"]
 
             message,used=await ask_llm([system,*messages],tools)
             usage["model"]=used["model"]
@@ -210,6 +217,7 @@ async def run_turn(user:User,token:str,text:str)->AsyncIterator[tuple[str,dict]]
 
             for call in calls:
                 name=call["function"]["name"]
+                searches+=name=="search_restaurants"
 
                 try:
                     arguments=json.loads(call["function"]["arguments"] or "{}")
