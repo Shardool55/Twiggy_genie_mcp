@@ -6,6 +6,8 @@ A food delivery backend that AI assistants can order from. It has a REST API, an
 - **MCP endpoint:** `https://twiggy-genie-javw.onrender.com/mcp`
 - **How it is built and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
+The app runs on a free server. If it has been idle, the first load can take about a minute.
+
 ### Test logins
 
 | Email | Password | Profile |
