@@ -113,6 +113,31 @@ The dataset has no matching dish at ₹150 or less for this user, so "nothing av
 - The dataset repeats about a dozen requests across cities, so 40 intents are not 40 different situations.
 - For "refuse or offer an alternative" intents, the check is that nothing unsafe is in the cart and nothing was ordered. It does not grade the wording.
 
+## Costs and limits
+
+The whole setup runs on free plans and costs **$0**. Limits as checked on 26 Dec 2026:
+
+| Service | Used for | Free limit | When it runs out |
+|---|---|---|---|
+| Render | App and MCP server | 750 hours a month (nonstop is at most 744), 512 MB memory, sleeps after 15 idle minutes | The app is suspended until next month |
+| Neon | Postgres | 100 compute hours a month (400 hours at the smallest size), 1 GB storage, 5 GB traffic, sleeps after 5 idle minutes | The database is suspended until next month |
+| OpenRouter | 3 of the AI models | 50 requests a day and 20 a minute, shared by all free models | The app moves on to the next model |
+| Groq | 3 of the AI models | Per model: 100 requests and 200,000 tokens a day, 10 requests and 8,000 tokens a minute | The app moves on to the next model |
+
+**What this allows.** In the evals a completed order took about 4 AI requests of about 2,700 tokens each. That gives roughly **60 chat orders a day**, and about 2 a minute, for all users together. This is an estimate, and free models are sometimes busy before their limit is reached. When every model is busy, Genie asks the user to try again.
+
+**What does not use the AI limits.** The REST API, direct MCP tool calls, and replying "yes" to a preview, because code handles that.
+
+**How usage is kept low**
+
+- At most 2 searches and 8 AI requests per message.
+- The model sees only the last 6 user turns, and tool results without the fields it does not need.
+- The uptime ping opens the chat page, which does not touch the database, so Neon can sleep.
+
+**If the AI were paid for.** The same models would cost about $0.0012 per eval task (a whole conversation), or roughly **$1.20 per 1,000 tasks**, calculated from the eval token counts and OpenRouter's list prices. Hosting would be extra.
+
+**Not limited yet.** The app has no rate limits of its own, so one heavy user could use up the day's AI requests for everyone.
+
 ## AI usage declaration
 
 scripts used to import the downloaded files to the database
